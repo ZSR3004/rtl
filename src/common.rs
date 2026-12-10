@@ -1,0 +1,2 @@
+
+pub type Name = String;
