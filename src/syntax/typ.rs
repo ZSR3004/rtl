@@ -16,7 +16,7 @@ pub enum Typ {
     /// Pointer(t): A pointer to a value of type t.
     Pointer(Box<Typ>),
 
-    /// Arrow(t1, t2): A function type that accepts an argument of type t1 and 
+    /// Arrow(t1, t2): A function type that accepts an argument of type t1 and
     /// produces a result of type t2.
     Arrow(Box<Typ>, Box<Typ>),
 

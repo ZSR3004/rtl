@@ -1,23 +1,23 @@
 use crate::common::Name;
 use std::collections::HashMap;
 
-/// Represents a runtime environment mapping variable names to their 
+/// Represents a runtime environment mapping variable names to their
 /// corresponding memory locations.
 ///
-/// An environment consists of a local mapping and an optional parent 
-/// environment. Variable lookup searches the local mapping first, then 
+/// An environment consists of a local mapping and an optional parent
+/// environment. Variable lookup searches the local mapping first, then
 /// recursively searches parent environments.
 ///
-/// Abstractly, an environment represents the union of its local mappings and 
+/// Abstractly, an environment represents the union of its local mappings and
 /// all mappings accessible through its ancestors.
 ///
-/// We use a chained representation rather than copying the entire environment 
-/// when creating a new scope. This trades additional lookup operations for 
+/// We use a chained representation rather than copying the entire environment
+/// when creating a new scope. This trades additional lookup operations for
 /// reduced memory usage when creating scopes.
 ///
 /// ## Fields
 ///
-/// - `parent`: The parent environment, if one exists. Allows variables 
+/// - `parent`: The parent environment, if one exists. Allows variables
 ///     declared in enclosing scopes to remain accessible.
 /// - `map`: A mapping from variable names to their memory locations.
 ///
@@ -47,10 +47,10 @@ pub struct Environment {
 impl Environment {
     /// Inserts a variable-to-location mapping into the local environment.
     ///
-    /// This associates the variable named `k` with memory location `v`. It 
+    /// This associates the variable named `k` with memory location `v`. It
     /// does not modify mappings in parent environments.
     ///
-    /// If `k` already exists in the local mapping, its previous location 
+    /// If `k` already exists in the local mapping, its previous location
     /// is replaced.
     ///
     /// ## Arguments
@@ -71,7 +71,7 @@ impl Environment {
 
     /// Searches for the memory location associated with variable `k`.
     ///
-    /// Lookup begins in the local environment. If the variable is not present, 
+    /// Lookup begins in the local environment. If the variable is not present,
     /// its parent environment is searched recursively.
     ///
     /// ## Arguments
@@ -81,7 +81,7 @@ impl Environment {
     /// ## Returns
     ///
     /// - `Some(a)`: If a mapping for `k` is found at location `a`.
-    /// - `None`: If no mapping for `k` exists in this environment or any of 
+    /// - `None`: If no mapping for `k` exists in this environment or any of
     ///     its ancestors.
     ///
     /// ## Examples
@@ -116,4 +116,3 @@ impl Environment {
         todo!();
     }
 }
-
