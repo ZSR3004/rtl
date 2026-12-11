@@ -1,7 +1,6 @@
-use std::collections::HashMap;
 use crate::common::Name;
+use std::collections::HashMap;
 
-pub mod value;
 pub mod environment;
 pub mod memory;
-
+pub mod value;
