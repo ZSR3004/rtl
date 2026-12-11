@@ -71,7 +71,7 @@ impl Machine {
     /// // Find a chunk of memory to fit a value of size 10, possibly a struct.
     /// machine.allocate_mem(10);    
     /// ```
-    fn allocate_mem(&self, size : usize) -> Result<usize,()> {
+    pub fn allocate_mem(&self, size : usize) -> Result<usize,()> {
         todo!();
     }
 
