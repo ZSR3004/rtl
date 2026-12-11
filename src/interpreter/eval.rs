@@ -1,5 +1,7 @@
 use crate::{
-    interpreter::eval, runtime::{machine::Machine, value::Value}, syntax::exp::Exp,
+    interpreter::eval,
+    runtime::{machine::Machine, value::Value},
+    syntax::exp::Exp,
 };
 
 /// Evaluates an expression according to the language's operational semantics.
@@ -47,37 +49,32 @@ use crate::{
 /// let result = evaluate_program(&mut machine, &exp);
 /// assert_eq!(result, Value::Num(15));
 /// ```
-pub fn evaluate(m : &mut Machine, e: &Exp) -> Value {
-
+pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
     match e {
         Exp::Var(x) => {
             let loc = m.get_env(x.to_string()).unwrap();
             Value::Loc(loc)
         }
 
-        Exp::Triv => {Value::Unit}
+        Exp::Triv => Value::Unit,
 
-        Exp::Num(n) => {Value::Num(*n)}
+        Exp::Num(n) => Value::Num(*n),
 
-        Exp::Loc(a) => {Value::Loc(*a)}
+        Exp::Loc(a) => Value::Loc(*a),
 
-        Exp::Set(e1, e2) => {
-            match evaluate(m,e1) {
-                Value::Loc(a) => {
-                    let v2 = evaluate(m,e2);
-                    m.insert_mem(a,v2.clone());
-                    v2
-                }
-                _ => todo!(),
+        Exp::Set(e1, e2) => match evaluate(m, e1) {
+            Value::Loc(a) => {
+                let v2 = evaluate(m, e2);
+                m.insert_mem(a, v2.clone());
+                v2
             }
-        }
+            _ => todo!(),
+        },
 
-        Exp::Get(e) => {
-            match evaluate(m,e) {
-                Value::Loc(a) => m.get_mem(a).unwrap().clone(),
-                _ => todo!(),
-            }
-        }
+        Exp::Get(e) => match evaluate(m, e) {
+            Value::Loc(a) => m.get_mem(a).unwrap().clone(),
+            _ => todo!(),
+        },
 
         Exp::New(e) => todo!(),
 
@@ -87,7 +84,7 @@ pub fn evaluate(m : &mut Machine, e: &Exp) -> Value {
             let mut env_scoped = m.push_env().unwrap();
             let loc = m.insert_env(x.clone());
 
-            let v2 = evaluate(m,e2);
+            let v2 = evaluate(m, e2);
             m.pop_env();
 
             v2
@@ -97,9 +94,9 @@ pub fn evaluate(m : &mut Machine, e: &Exp) -> Value {
             let v1 = evaluate(&mut m, e1);
             let v2 = evaluate(&mut m, e2);
 
-            match (v1,v2) {
-                (Value::Num(n), Value::Num(m)) => Value::Num(n+m),
-                _ => panic!("eval::match(e)->plus: expected num")
+            match (v1, v2) {
+                (Value::Num(n), Value::Num(m)) => Value::Num(n + m),
+                _ => panic!("eval::match(e)->plus: expected num"),
             }
         }
 
@@ -118,17 +115,14 @@ pub fn evaluate(m : &mut Machine, e: &Exp) -> Value {
             }
         }
 
-        Exp::While(e, e1) => {
-            evaluate(
-                m, 
-                &Exp::If(
-                    e.clone(),
-                    Box::new(Exp::Sequence(e1.clone(),e.clone())),
-                    Box::new(Exp::Triv)
-                )
-            )
-
-        }
+        Exp::While(e, e1) => evaluate(
+            m,
+            &Exp::If(
+                e.clone(),
+                Box::new(Exp::Sequence(e1.clone(), e.clone())),
+                Box::new(Exp::Triv),
+            ),
+        ),
 
         Exp::Call(f, args) => todo!(),
 
@@ -140,5 +134,4 @@ pub fn evaluate(m : &mut Machine, e: &Exp) -> Value {
 
         Exp::Apply(args, f) => todo!(),
     }
-
 }

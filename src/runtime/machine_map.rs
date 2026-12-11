@@ -42,7 +42,7 @@ pub struct MachineMap<T> {
 impl<T> MachineMap<T> {
     /// Inserts a name-to-generic mapping into the local map.
     ///
-    /// This associates the name `k` with generic value `v`. It does not 
+    /// This associates the name `k` with generic value `v`. It does not
     /// modify mappings in parent map.
     ///
     /// If `k` already exists in the local mapping, its previous location

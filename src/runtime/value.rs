@@ -1,4 +1,8 @@
-use crate::{common::*, runtime::{machine::Machine, machine_map::MachineMap}, syntax::exp::Exp};
+use crate::{
+    common::*,
+    runtime::{machine::Machine, machine_map::MachineMap},
+    syntax::exp::Exp,
+};
 
 /// Represents a value.
 ///
