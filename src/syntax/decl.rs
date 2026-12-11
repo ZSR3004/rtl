@@ -5,7 +5,7 @@ use crate::syntax::{exp::Exp, typ::Typ};
 ///
 /// Declarations are pieces of code that define reusable expressions, namely
 /// function and structures.
-#[derive(Clone, Debug)]
+#[derive(Clone, PartialEq, Debug)]
 pub enum Decl {
     /// FuncDecl(f,[(n1, t1), ..., (ni, ti)],B): Function declaration.
     ///
