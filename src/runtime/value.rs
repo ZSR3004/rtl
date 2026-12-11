@@ -1,4 +1,4 @@
-use crate::{common::*, runtime::environment::Environment, syntax::exp::Exp};
+use crate::{common::*, runtime::{machine::Machine, machine_map::MachineMap}, syntax::exp::Exp};
 
 /// Represents a value.
 ///
@@ -29,5 +29,5 @@ pub enum Value {
 
     /// Closure(params, body, env): Represents a closure with a body of body
     /// and env.
-    Closure(Vec<Name>, Box<Exp>, Environment),
+    Closure(Vec<Name>, Box<Exp>, MachineMap<Value>),
 }
