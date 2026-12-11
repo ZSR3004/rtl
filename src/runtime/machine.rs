@@ -1,6 +1,6 @@
 /// Represents the machine state during runtime execution.
 
-use std::Result;
+use std::result;
 use crate::{
     runtime::{machine_map::MachineMap, memory::Memory, value::Value}, 
     syntax::{decl::Decl, typ::Typ}};
@@ -55,9 +55,9 @@ impl Machine {
     ///
     /// ## Returns
     ///
-    /// - `Some(a)`: The location (address) in memory that we can store an 
+    /// - `Ok(a)`: The location (address) in memory that we can store an 
     ///     value of size `size` continuously.
-    /// - `None`: If there is not a large enough free and continuous block of 
+    /// - `Err(())`: If there is not a large enough free and continuous block of 
     ///     space in memory.
     ///
     /// ## Examples
@@ -71,7 +71,7 @@ impl Machine {
     /// // Find a chunk of memory to fit a value of size 10, possibly a struct.
     /// machine.allocate_mem(10);    
     /// ```
-    fn allocate_mem(&self, size : usize) -> Option<usize> {
+    fn allocate_mem(&self, size : usize) -> Result<usize,()> {
         todo!();
     }
 
@@ -111,13 +111,18 @@ impl Machine {
     ///
     /// - `a`: The address of memory we are looking at.
     /// - `v`: The value we want to insert into memory at address `a`.
+    /// 
+    /// ## Return
+    /// 
+    /// - `Ok(())`: If the value was successfully inserted into memory.
+    /// - `Err(())`: If there was an error inserting the value into memory.
     ///
     /// ## Examples
     /// ```
     /// let mut machine = Machine::new();
     ///
     /// // Put Triv at address 1.
-    /// machine.insert_mem(1, Exp::Triv);    
+    /// machine.insert_mem(1, Ok(Exp::Triv));    
     ///
     /// assert_eq!(machine.mem.data, vec![usize, Exp::Triv])
     /// ```
@@ -161,6 +166,11 @@ impl Machine {
     ///
     /// - `k`: The name of the declaration we are inserting.
     /// - `d`: The declaration we are inserting.
+    /// 
+    /// ## Return
+    /// 
+    /// - `Ok(())`: If the declaration was successfully inserted.
+    /// - `Err(())`: If there was an error inserting the declaration.
     ///
     /// ## Examples
     /// ```
@@ -172,6 +182,51 @@ impl Machine {
     /// assert_eq!(machine.get_decls("foo".to_string()), Some(Decl::FuncDecl(...)));
     /// ```
     pub fn insert_decls(&mut self, k : String, d : Decl) -> Result<(),()> {
+        todo!();
+    }
+
+    /// Pushes a new environment onto the stack of environments.
+    ///
+    /// This is used to create a new scope for variables, such as when entering
+    /// a function or a block.
+    ///
+    /// ## Returns
+    ///
+    /// - `Ok(())`: If the new environment was successfully pushed.
+    /// - `Err(())`: If there was an error pushing the new environment.
+    ///
+    /// ## Examples
+    /// ```
+    /// let mut machine = Machine::new();
+    ///
+    /// // Push a new environment onto the stack.
+    /// machine.push_env();
+    /// ```
+    pub fn push_env(&mut self) -> Result<(),()> {
+        todo!();
+    }
+
+    /// Pops the top environment off the stack of environments.
+    ///
+    /// This is used to exit a scope for variables, such as when exiting
+    /// a function or a block.
+    ///
+    /// ## Returns
+    ///
+    /// - `Ok(())`: If the top environment was successfully popped.
+    /// - `Err(())`: If there was an error popping the top environment.
+    ///
+    /// ## Examples
+    /// ```
+    /// let mut machine = Machine::new();
+    /// 
+    /// // Push a new environment onto the stack.
+    /// machine.push_env();
+    /// 
+    /// // Pop the top environment off the stack.
+    /// machine.pop_env();
+    /// ```
+    pub fn pop_env(&mut self) -> Result<(),()> {
         todo!();
     }
 
@@ -210,6 +265,11 @@ impl Machine {
     ///
     /// - `k`: The name of the variable we are inserting.
     /// - `v`: The address of the variable we are inserting.
+    /// 
+    /// # Return
+    /// 
+    /// - `Ok(())`: If the variable was successfully inserted.
+    /// - `Err(())`: If there was an error inserting the variable.
     ///
     /// ## Examples
     /// ```
