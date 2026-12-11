@@ -1,5 +1,5 @@
-pub mod typ;
-pub mod exp;
 pub mod decl;
+pub mod exp;
+pub mod typ;
 
-pub type Program = Vec<decl::Decl>; 
+pub type Program = Vec<decl::Decl>;
