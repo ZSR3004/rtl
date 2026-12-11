@@ -1,9 +1,9 @@
-/// Represents the machine state during runtime execution.
-
-use std::result;
 use crate::{
-    runtime::{machine_map::MachineMap, memory::Memory, value::Value}, 
-    syntax::{decl::Decl, typ::Typ}};
+    runtime::{machine_map::MachineMap, memory::Memory, value::Value},
+    syntax::{decl::Decl, typ::Typ},
+};
+/// Represents the machine state during runtime execution.
+use std::result;
 
 /// Represents the machine state during runtime execution.
 ///
@@ -14,50 +14,49 @@ use crate::{
 ///
 /// ## Fields
 /// - `memory`: Represents the machine's runtime storage. Previously memory.
-/// - `environment`: Represents the environment of variables during runtime. 
+/// - `environment`: Represents the environment of variables during runtime.
 ///     This is a mapping from variable names to their corresponding locations
 ///     in `memory`.
-/// - `declarations`: Represents declarations (namely function and structure) 
-///     in the program. This is a mapping from the declaration name (f in the 
-///     case of functions and S in the case of structures) to their Decl 
+/// - `declarations`: Represents declarations (namely function and structure)
+///     in the program. This is a mapping from the declaration name (f in the
+///     case of functions and S in the case of structures) to their Decl
 ///     enumeration.
 ///
 /// ## Examples
 /// ```
 /// let mut machine = Machine::new();
-/// 
+///
 /// // Insert a variable named "x" at address 1.
 /// machine.insert_env("x".to_string(), 1);
 ///
 /// // Insert a declaration for a function named "foo".
 /// machine.insert_decls("foo".to_string(), Decl::FuncDecl(...));
-/// 
+///
 /// // Get a reference to the value at address 1 in memory.
 /// assert_eq!(machine.get_mem(1), Some(&Value::Triv));
 /// ```
 #[derive(Clone, PartialEq, Debug)]
 pub struct Machine {
-    mem : Memory,
-    env : MachineMap<usize>,
-    decls : MachineMap<Decl>
+    mem: Memory,
+    env: MachineMap<usize>,
+    decls: MachineMap<Decl>,
 }
 
 impl Machine {
-
     /// Allocates space inside of memory.
     ///
     /// Finds an address in `mem` that has enough free space after it to place
     /// a value of `size` large continuously.
-    /// 
+    ///
     /// ## Arguments
     ///
     /// - `size`: The number of spaces that needs to be allocated.
     ///
     /// ## Returns
     ///
-    /// - `Ok(a)`: The location (address) in memory that we can store an 
+    /// - `Ok(a)`: The location (address) in memory that we can store an
     ///     value of size `size` continuously.
-    /// - `Err(())`: If there is not a large enough free and continuous block of 
+    /// - `Err(())`: If there is not a large enough free and continuous block of
     ///     space in memory.
     ///
     /// ## Examples
@@ -71,7 +70,7 @@ impl Machine {
     /// // Find a chunk of memory to fit a value of size 10, possibly a struct.
     /// machine.allocate_mem(10);    
     /// ```
-    fn allocate_mem(&self, size : usize) -> Result<usize,()> {
+    pub fn allocate_mem(&self, size: usize) -> Result<usize, ()> {
         todo!();
     }
 
@@ -99,21 +98,21 @@ impl Machine {
     /// // 2 is not in the domain of memory, so we return None.
     /// assert_eq!(machine.get_mem(2), None);
     /// ```
-    pub fn get_mem(&self, a : usize) -> Option<&Value> {
+    pub fn get_mem(&self, a: usize) -> Option<&Value> {
         todo!();
     }
 
     /// Inserts the value `v` into the memory at address `a`.
     ///
     /// Overwrites whatever was at `a`.
-    /// 
+    ///
     /// ## Arguments
     ///
     /// - `a`: The address of memory we are looking at.
     /// - `v`: The value we want to insert into memory at address `a`.
-    /// 
+    ///
     /// ## Return
-    /// 
+    ///
     /// - `Ok(())`: If the value was successfully inserted into memory.
     /// - `Err(())`: If there was an error inserting the value into memory.
     ///
@@ -126,7 +125,7 @@ impl Machine {
     ///
     /// assert_eq!(machine.mem.data, vec![usize, Exp::Triv])
     /// ```
-    pub fn insert_mem(&mut self, a : usize, v : Value) -> Result<(),()> {
+    pub fn insert_mem(&mut self, a: usize, v: Value) -> Result<(), ()> {
         todo!();
     }
 
@@ -153,7 +152,7 @@ impl Machine {
     /// // Get the declaration for "bar", which does not exist.
     /// assert_eq!(machine.get_decls("bar".to_string()), None);
     /// ```
-    pub fn get_decls(&self, k : String) -> Option<Decl> {
+    pub fn get_decls(&self, k: String) -> Option<Decl> {
         todo!();
     }
 
@@ -166,9 +165,9 @@ impl Machine {
     ///
     /// - `k`: The name of the declaration we are inserting.
     /// - `d`: The declaration we are inserting.
-    /// 
+    ///
     /// ## Return
-    /// 
+    ///
     /// - `Ok(())`: If the declaration was successfully inserted.
     /// - `Err(())`: If there was an error inserting the declaration.
     ///
@@ -181,7 +180,7 @@ impl Machine {
     /// // Get the declaration for "foo".
     /// assert_eq!(machine.get_decls("foo".to_string()), Some(Decl::FuncDecl(...)));
     /// ```
-    pub fn insert_decls(&mut self, k : String, d : Decl) -> Result<(),()> {
+    pub fn insert_decls(&mut self, k: String, d: Decl) -> Result<(), ()> {
         todo!();
     }
 
@@ -202,7 +201,7 @@ impl Machine {
     /// // Push a new environment onto the stack.
     /// machine.push_env();
     /// ```
-    pub fn push_env(&mut self) -> Result<(),()> {
+    pub fn push_env(&mut self) -> Result<(), ()> {
         todo!();
     }
 
@@ -219,14 +218,14 @@ impl Machine {
     /// ## Examples
     /// ```
     /// let mut machine = Machine::new();
-    /// 
+    ///
     /// // Push a new environment onto the stack.
     /// machine.push_env();
-    /// 
+    ///
     /// // Pop the top environment off the stack.
     /// machine.pop_env();
     /// ```
-    pub fn pop_env(&mut self) -> Result<(),()> {
+    pub fn pop_env(&mut self) -> Result<(), ()> {
         todo!();
     }
 
@@ -252,23 +251,23 @@ impl Machine {
     /// // Get the address for "y", which does not exist.
     /// assert_eq!(machine.get_env("y".to_string()), None);
     /// ```
-    pub fn get_env(&self, k : String) -> Option<usize> {
+    pub fn get_env(&self, k: String) -> Option<usize> {
         todo!();
     }
 
     /// Inserts the variable name `k` into the machine's environment with the
-    /// address `v`.
+    /// address `v`. This function will figure out the location.
     ///
     /// Overwrites whatever was at `k`.
     ///
     /// ## Arguments
     ///
     /// - `k`: The name of the variable we are inserting.
-    /// - `v`: The address of the variable we are inserting.
-    /// 
+    ///
     /// # Return
-    /// 
-    /// - `Ok(())`: If the variable was successfully inserted.
+    ///
+    /// - `Ok(a)`: If the variable was successfully inserted, where `a` is the
+    ///     address of the variable in memory.
     /// - `Err(())`: If there was an error inserting the variable.
     ///
     /// ## Examples
@@ -280,7 +279,7 @@ impl Machine {
     /// // Get the address for "x".
     /// assert_eq!(machine.get_env("x".to_string()), Some(1));
     /// ```
-    pub fn insert_env(&mut self, k : String, v : usize) -> Result<(),()> {
+    pub fn insert_env(&mut self, k: String) -> Result<usize, ()> {
         todo!();
     }
 }
