@@ -1,7 +1,13 @@
 use crate::{
     interpreter::eval,
     runtime::{machine::Machine, value::Value},
-    syntax::exp::Exp,
+    syntax::{
+        decl::{
+            self,
+            Decl::{FuncDecl, StructDecl},
+        },
+        exp::Exp,
+    },
 };
 
 /// Evaluates an expression according to the language's operational semantics.
