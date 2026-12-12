@@ -42,7 +42,7 @@ pub struct MachineMap<T> {
 impl<T> MachineMap<T> {
     /// Inserts a name-to-generic mapping into the local map.
     ///
-    /// This associates the name `k` with generic value `v`. It does not 
+    /// This associates the name `k` with generic value `v`. It does not
     /// modify mappings in parent map.
     ///
     /// If `k` already exists in the local mapping, its previous location
@@ -60,7 +60,7 @@ impl<T> MachineMap<T> {
     /// m.insert("foo".into(), 10);
     /// assert_eq!(m.get("foo".into()), Some(10));
     /// ```
-    fn insert(&mut self, k: Name, v: usize) -> () {
+    pub fn insert(&mut self, k: Name, v: usize) -> () {
         todo!();
     }
 
@@ -86,7 +86,7 @@ impl<T> MachineMap<T> {
     /// m.insert("foo".into(), 10);
     /// assert_eq!(m.get("foo".into()), Some(10));
     /// ```
-    fn get(&self, k: Name) -> Option<T> {
+    pub fn get(&self, k: Name) -> Option<T> {
         todo!();
     }
 
@@ -107,7 +107,7 @@ impl<T> MachineMap<T> {
     /// let mut child_m = MachineMap::new();
     /// child_m.add_parent(m);
     /// ```
-    fn add_parent(&mut self, parent: Box<MachineMap<T>>) -> () {
+    pub fn add_parent(&mut self, parent: Box<MachineMap<T>>) -> () {
         todo!();
     }
 }

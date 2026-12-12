@@ -1,4 +1,8 @@
-use crate::{common::*, runtime::{machine::Machine, machine_map::MachineMap}, syntax::exp::Exp};
+use crate::{
+    common::*,
+    runtime::{machine::Machine, machine_map::MachineMap},
+    syntax::exp::Exp,
+};
 
 /// Represents a value.
 ///
@@ -25,7 +29,7 @@ pub enum Value {
     /// S is the name of the structure. [(n1, v1), ..., (ni, vi)] represents
     /// the fields where nk is the name of the kth field and vk is the value of
     /// that field.
-    Struct(Name, Vec<(Name, Value)>),
+    Struct(Name, Vec<(Name, Box<Value>)>),
 
     /// Closure(params, body, env): Represents a closure with a body of body
     /// and env.

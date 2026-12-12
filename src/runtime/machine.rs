@@ -1,6 +1,6 @@
 use crate::{
     runtime::{machine_map::MachineMap, memory::Memory, value::Value},
-    syntax::{decl::Decl, typ::Typ},
+    syntax::{decl::Decl, exp::Exp, typ::Typ},
 };
 /// Represents the machine state during runtime execution.
 use std::result;
@@ -43,6 +43,42 @@ pub struct Machine {
 }
 
 impl Machine {
+    /// Creates a new instance of the Machine.
+    ///
+    /// ## Returns
+    ///
+    /// - `Machine`: A new instance of the Machine with empty memory, environment, and declarations.
+    ///
+    /// ## Examples
+    ///
+    /// ```
+    /// let mut machine = Machine::new();
+    /// ```
+    pub fn new() -> Self {
+        todo!();
+    }
+
+    /// Calculates the size of a value in memory.
+    ///
+    /// ## Arguments
+    ///
+    /// - `e`: The value of the thing whose size we want to calculate.
+    ///
+    /// ## Returns
+    ///
+    /// - `usize`: The size of the value in memory.
+    ///     
+    /// ## Examples
+    ///
+    /// ```
+    /// let mut machine = Machine::new();
+    /// let size = machine.sizeof(&Value::Triv);
+    /// assert_eq!(size, 1);
+    /// ```
+    pub fn sizeof(e: &Value) -> usize {
+        todo!();
+    }
+
     /// Allocates space inside of memory.
     ///
     /// Finds an address in `mem` that has enough free space after it to place
@@ -244,7 +280,7 @@ impl Machine {
     /// ```
     /// let mut machine = Machine::new();
     /// // Insert a variable named "x" at address 1.
-    /// machine.insert_env("x".to_string(), 1);
+    /// machine.insert_env("x".to_string(), Exp::Loc(1));
     ///
     /// // Get the address for "x".
     /// assert_eq!(machine.get_env("x".to_string()), Some(1));
@@ -274,12 +310,62 @@ impl Machine {
     /// ```
     /// let mut machine = Machine::new();
     /// // Insert a variable named "x" at address 1.
-    /// machine.insert_env("x".to_string(), 1);
+    /// machine.insert_env("x".to_string(), Exp::Loc(1));
     ///
     /// // Get the address for "x".
     /// assert_eq!(machine.get_env("x".to_string()), Some(1));
     /// ```
-    pub fn insert_env(&mut self, k: String) -> Result<usize, ()> {
+    pub fn insert_env(&mut self, k: String, v: Value) -> Result<usize, ()> {
+        todo!();
+    }
+
+    /// Clones the current environment and returns it.
+    ///
+    /// ## Returns
+    ///
+    /// - `Ok(env)`: If the environment was successfully cloned, where `env` is the cloned environment.
+    /// - `Err(())`: If there was an error cloning the environment.
+    ///
+    /// ## Examples
+    ///
+    /// ```
+    /// let mut machine = Machine::new();
+    /// // Insert a variable named "x" at address 1.
+    /// machine.insert_env("x".to_string(), Exp::Loc(1));
+    ///
+    /// // Clone the current environment.
+    /// let cloned_env = machine.clone_env();
+    /// ```
+    pub fn clone_env(&mut self) -> Result<MachineMap<Value>, ()> {
+        todo!();
+    }
+
+    /// Switches the current environment with a new one.
+    ///
+    /// ## Arguments
+    ///
+    /// - `old_env`: The new environment to switch to.
+    ///
+    /// ## Returns
+    ///
+    /// - `Ok(old_env)`: If the environment was successfully switched, where `old_env` is the previous environment.
+    /// - `Err(())`: If there was an error switching the environment.
+    ///
+    /// ## Examples
+    ///
+    /// ```
+    /// let mut machine = Machine::new();
+    ///
+    /// // Clone the current environment.
+    /// let old_env = machine.clone_env();
+    ///
+    /// // Switch to a new environment.
+    /// let new_env = MachineMap::new();
+    /// let old_env = machine.switch_envs(new_env);
+    ///
+    /// assert_eq!(old_env, Ok(old_env));
+    /// ```
+    pub fn switch_envs(&mut self, old_env: MachineMap<Value>) -> Result<MachineMap<Value>, ()> {
         todo!();
     }
 }
