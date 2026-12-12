@@ -93,7 +93,8 @@ pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
             let v1 = evaluate(m, e1);
 
             m.push_env();
-            let loc = m.insert_env(x.clone(), v1);
+            let loc = m.insert_env(x.clone(), v1.clone()).unwrap();
+            m.insert_mem(loc, v1.clone());
 
             let v2 = evaluate(m, e2);
             m.pop_env();
