@@ -68,7 +68,7 @@ pub enum Exp {
 
     /// Closure(params, body): Constructs a closure with the given parameters
     /// and function body.
-    Closure(Vec<Exp>, Box<Exp>),
+    Closure(Vec<Name>, Box<Exp>),
 
     /// Apply(args, f): Evaluates f to a function value and applies it to the
     /// arguments args.
