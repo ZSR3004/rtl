@@ -1,8 +1,10 @@
+/// Represents the machine state during runtime execution.
+///
 use crate::{
+    common::{self, RTLRuntimeError},
     runtime::{machine_map::MachineMap, memory::Memory, value::Value},
     syntax::{decl::Decl, exp::Exp, typ::Typ},
 };
-/// Represents the machine state during runtime execution.
 use std::result;
 
 /// Type alias for runtime error result.
@@ -78,8 +80,29 @@ impl Machine {
     /// let size = machine.sizeof(&Value::Triv);
     /// assert_eq!(size, 1);
     /// ```
-    pub fn sizeof(e: &Value) -> usize {
-        todo!();
+    /// TODO: Add closure case.
+    pub fn sizeof(v: &Value) -> usize {
+        match v {
+            Value::Num(n) => 1,
+
+            Value::Unit => 0,
+
+            Value::Loc(a) => 1,
+
+            Value::Struct(s, declared_fs) => {
+                let mut size = 1;
+                for (_, f) in declared_fs.iter() {
+                    size += Machine::sizeof(f);
+                }
+                size
+            }
+            Value::Closure(params, body, env) => {
+                todo!();
+                let mut size = params.len();
+                size += Machine::sizeof(body);
+                size
+            }
+        }
     }
 
     /// Allocates space inside of memory.
@@ -110,7 +133,7 @@ impl Machine {
     /// machine.allocate_mem(10);    
     /// ```
     pub fn allocate_mem(&self, size: usize) -> Result<usize, ()> {
-        todo!();
+        Ok(self.mem.len())
     }
 
     /// Gives a reference to the value at `mem[a]`.
@@ -137,8 +160,12 @@ impl Machine {
     /// // 2 is not in the domain of memory, so we return None.
     /// assert_eq!(machine.get_mem(2), None);
     /// ```
-    pub fn get_mem(&self, a: usize) -> Option<&Value> {
-        todo!();
+    pub fn get_mem(&self, a: usize) -> Option<Value> {
+        if a < self.mem.len() {
+            Some((self.mem[a]).clone())
+        } else {
+            None
+        }
     }
 
     /// Inserts the value `v` into the memory at address `a`.
@@ -164,8 +191,8 @@ impl Machine {
     ///
     /// assert_eq!(machine.mem.data, vec![usize, Exp::Triv])
     /// ```
-    pub fn insert_mem(&mut self, a: usize, v: Value) -> Result<(), ()> {
-        todo!();
+    pub fn insert_mem(&mut self, a: usize, v: Value) -> () {
+        self.mem[a] = v;
     }
 
     /// Gets the declaration associated with the name `k`.
@@ -191,8 +218,8 @@ impl Machine {
     /// // Get the declaration for "bar", which does not exist.
     /// assert_eq!(machine.get_decls("bar".to_string()), None);
     /// ```
-    pub fn get_decls(&self, k: String) -> Option<Decl> {
-        todo!();
+    pub fn get_decls(&self, k: String) -> Option<&Decl> {
+        self.decls.get(&k)
     }
 
     /// Inserts the declaration `d` into the machine's declarations with the
@@ -219,8 +246,8 @@ impl Machine {
     /// // Get the declaration for "foo".
     /// assert_eq!(machine.get_decls("foo".to_string()), Some(Decl::FuncDecl(...)));
     /// ```
-    pub fn insert_decls(&mut self, k: String, d: Decl) -> Result<(), ()> {
-        todo!();
+    pub fn insert_decls(&mut self, k: String, d: Decl) -> () {
+        self.decls.insert(k, d);
     }
 
     /// Pushes a new environment onto the stack of environments.
@@ -240,8 +267,10 @@ impl Machine {
     /// // Push a new environment onto the stack.
     /// machine.push_env();
     /// ```
-    pub fn push_env(&mut self) -> Result<(), ()> {
-        todo!();
+    pub fn push_env(&mut self) -> () {
+        let mut new_env: MachineMap<usize> = MachineMap::new();
+        new_env.add_parent(Box::new(self.env.clone()));
+        self.env = new_env;
     }
 
     /// Pops the top environment off the stack of environments.
@@ -264,8 +293,11 @@ impl Machine {
     /// // Pop the top environment off the stack.
     /// machine.pop_env();
     /// ```
-    pub fn pop_env(&mut self) -> Result<(), ()> {
-        todo!();
+    pub fn pop_env(&mut self) -> () {
+        match self.env.get_parent() {
+            Some(p) => self.env = *p.clone(),
+            None => panic!("cannot pop environment with no parent"),
+        }
     }
 
     /// Gets the address associated with the variable name `k`.
@@ -291,7 +323,10 @@ impl Machine {
     /// assert_eq!(machine.get_env("y".to_string()), None);
     /// ```
     pub fn get_env(&self, k: String) -> Option<usize> {
-        todo!();
+        match self.env.get(&k) {
+            Some(a) => Some(a.clone()),
+            None => None,
+        }
     }
 
     /// Inserts the variable name `k` into the machine's environment with the
@@ -318,8 +353,12 @@ impl Machine {
     /// // Get the address for "x".
     /// assert_eq!(machine.get_env("x".to_string()), Some(1));
     /// ```
-    pub fn insert_env(&mut self, k: String, v: Value) -> Result<usize, ()> {
-        todo!();
+    ///
+    /// TODO: Fix these docs
+    pub fn insert_env(&mut self, k: String, v: &Value) -> Result<usize, ()> {
+        let a = self.allocate_mem(Machine::sizeof(v)).unwrap();
+        self.env.insert(k, a);
+        Ok(a)
     }
 
     /// Clones the current environment and returns it.
@@ -339,8 +378,8 @@ impl Machine {
     /// // Clone the current environment.
     /// let cloned_env = machine.clone_env();
     /// ```
-    pub fn clone_env(&mut self) -> Result<MachineMap<Value>, ()> {
-        todo!();
+    pub fn clone_env(&mut self) -> Result<MachineMap<usize>, ()> {
+        Ok(self.env.clone())
     }
 
     /// Switches the current environment with a new one.
@@ -368,7 +407,13 @@ impl Machine {
     ///
     /// assert_eq!(old_env, Ok(old_env));
     /// ```
-    pub fn switch_envs(&mut self, old_env: MachineMap<Value>) -> Result<MachineMap<Value>, ()> {
-        todo!();
+    pub fn switch_envs(
+        &mut self,
+        old_env: &mut MachineMap<usize>,
+    ) -> Result<MachineMap<usize>, ()> {
+        Ok(std::mem::replace(
+            &mut self.env,
+            std::mem::replace(old_env, MachineMap::new()),
+        ))
     }
 }
