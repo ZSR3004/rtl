@@ -1,5 +1,4 @@
 /// Represents the machine state during runtime execution.
-
 use crate::{
     common::{self, RTLRuntimeError},
     runtime::{machine_map::MachineMap, memory::Memory, value::Value},
@@ -101,7 +100,6 @@ impl Machine {
                 size
             }
             Value::Closure(params, body, env) => {
-                todo!();
                 let mut size = params.len();
                 size += 1;
                 size
@@ -197,10 +195,13 @@ impl Machine {
     /// ```
     pub fn insert_mem(&mut self, a: usize, v: Value) -> () {
         if a < self.mem.len() {
-        self.mem[a] = v;
+            self.mem[a] = v;
         } else {
-            if a != self.mem.len(){panic!("memory index out of bounds.")}
-            else {self.mem.push(v)}
+            if a != self.mem.len() {
+                panic!("memory index out of bounds.")
+            } else {
+                self.mem.push(v)
+            }
         }
     }
 
