@@ -40,6 +40,23 @@ pub struct MachineMap<T> {
 }
 
 impl<T> MachineMap<T> {
+    /// Creates a new, empty machine map with no parent.
+    ///
+    /// ## Returns
+    ///
+    /// - A new, empty machine map.
+    ///
+    /// ## Examples
+    ///
+    /// ```
+    /// let m = MachineMap::<usize>::new();
+    /// ```
+    pub fn new() -> MachineMap<T> {
+        MachineMap {
+            parent: None,
+            map: HashMap::new(),
+        }
+    }
     /// Inserts a name-to-generic mapping into the local map.
     ///
     /// This associates the name `k` with generic value `v`.
