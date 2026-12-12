@@ -43,15 +43,14 @@ pub struct Machine {
 }
 
 impl Machine {
-
     /// Creates a new instance of the Machine.
-    /// 
+    ///
     /// ## Returns
-    /// 
+    ///
     /// - `Machine`: A new instance of the Machine with empty memory, environment, and declarations.
     ///
     /// ## Examples
-    /// 
+    ///
     /// ```
     /// let mut machine = Machine::new();
     /// ```
@@ -60,17 +59,17 @@ impl Machine {
     }
 
     /// Calculates the size of a value in memory.
-    /// 
+    ///
     /// ## Arguments
-    /// 
+    ///
     /// - `e`: The value of the thing whose size we want to calculate.
     ///
     /// ## Returns
-    /// 
+    ///
     /// - `usize`: The size of the value in memory.
     ///     
     /// ## Examples
-    /// 
+    ///
     /// ```
     /// let mut machine = Machine::new();
     /// let size = machine.sizeof(&Value::Triv);
@@ -321,14 +320,14 @@ impl Machine {
     }
 
     /// Clones the current environment and returns it.
-    /// 
+    ///
     /// ## Returns
-    /// 
+    ///
     /// - `Ok(env)`: If the environment was successfully cloned, where `env` is the cloned environment.
     /// - `Err(())`: If there was an error cloning the environment.
     ///
     /// ## Examples
-    /// 
+    ///
     /// ```
     /// let mut machine = Machine::new();
     /// // Insert a variable named "x" at address 1.
@@ -342,18 +341,18 @@ impl Machine {
     }
 
     /// Switches the current environment with a new one.
-    /// 
+    ///
     /// ## Arguments
-    /// 
+    ///
     /// - `old_env`: The new environment to switch to.
-    /// 
+    ///
     /// ## Returns
-    /// 
+    ///
     /// - `Ok(old_env)`: If the environment was successfully switched, where `old_env` is the previous environment.
     /// - `Err(())`: If there was an error switching the environment.
     ///
     /// ## Examples
-    /// 
+    ///
     /// ```
     /// let mut machine = Machine::new();
     ///
@@ -363,7 +362,7 @@ impl Machine {
     /// // Switch to a new environment.
     /// let new_env = MachineMap::new();
     /// let old_env = machine.switch_envs(new_env);
-    /// 
+    ///
     /// assert_eq!(old_env, Ok(old_env));
     /// ```
     pub fn switch_envs(&mut self, old_env: MachineMap<Value>) -> Result<MachineMap<Value>, ()> {
