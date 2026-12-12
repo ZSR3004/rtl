@@ -92,7 +92,7 @@ pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
         Exp::Let(e1, x, e2) => {
             let v1 = evaluate(m, e1);
 
-            let mut env_scoped = m.push_env().unwrap();
+            m.push_env();
             let loc = m.insert_env(x.clone(), v1);
 
             let v2 = evaluate(m, e2);
@@ -135,42 +135,48 @@ pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
             ),
         ),
 
-        Exp::Call(f, args) => match m.get_decls(f.into()).unwrap() {
-            FuncDecl(_, declared_args, body) => {
-                if args.len() != declared_args.len() {
-                    panic!();
-                }
+        Exp::Call(f,args) => {
+            let decl = m.get_decls(String::from(f)).map(|x| x.clone());
+            match decl {
+                Some(FuncDecl(_,declared_args,body)) => {
+                    if args.len() != declared_args.len() {todo!();}
 
-                let vs: Vec<Value> = args.iter().map(|arg| evaluate(m, arg)).collect();
+                    let vs : Vec<Value>  = args.iter().map(|arg| evaluate(m,arg)).collect();
 
-                m.push_env();
-                for (v, (an, _)) in vs.iter().zip(declared_args.iter()) {
-                    m.insert_env(an.into(), v.clone()).unwrap();
+                    m.push_env();
+                    for (v,(an,_)) in vs.iter().zip(declared_args.iter()) {
+                        m.insert_env(an.into(), v.clone()).unwrap();
+                    }
+
+                    let final_v = evaluate(m, &body);
+
+                    m.pop_env();
+                    final_v
                 }
-                let final_v = evaluate(m, &body);
-                m.pop_env();
-                final_v
+                _ => todo!(),
             }
-            _ => todo!(),
-        },
+        }
 
-        Exp::Struct(s, fields) => match m.get_decls(s.into()).unwrap() {
-            StructDecl(_, declared_fs) => Value::Struct(
-                s.clone(),
-                declared_fs
-                    .iter()
-                    .zip(fields.iter())
-                    .map(|((n1, ty), (n2, ei))| {
-                        let value = evaluate(m, ei);
-                        if n1 == n2 {
-                            (n1.clone(), Box::new(value))
-                        } else {
-                            todo!()
-                        }
-                    })
-                    .collect(),
-            ),
-            _ => todo!(),
+        Exp::Struct(s, fields) => {
+            let decl = m.get_decls(String::from(s)).map(|x| x.clone());
+            match decl {
+                Some(StructDecl(_, declared_fs)) => Value::Struct(
+                    s.clone(),
+                    declared_fs
+                        .iter()
+                        .zip(fields.iter())
+                        .map(|((n1, ty), (n2, ei))| {
+                            let value = evaluate(m, ei);
+                            if n1 == n2 {
+                                (n1.clone(), Box::new(value))
+                            } else {
+                                todo!()
+                            }
+                        })
+                        .collect(),
+                ),
+                _ => todo!(),
+            }
         },
 
         Exp::ProjectField(e, n) => match evaluate(m, e) {
@@ -194,21 +200,21 @@ pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
         }
 
         Exp::Apply(args, f) => match evaluate(m, f) {
-            Value::Closure(params, body, env) => {
+            Value::Closure(params, body, mut env) => {
                 if args.len() != params.len() {
                     panic!();
                 }
 
                 let vs: Vec<Value> = args.iter().map(|arg| evaluate(m, arg)).collect();
 
-                let old_env = m.switch_envs(env).unwrap();
+                let mut old_env = m.switch_envs(&mut env).unwrap();
 
                 for (v, n) in vs.iter().zip(params.iter()) {
                     m.insert_env(n.into(), v.clone()).unwrap();
                 }
 
                 let final_v = evaluate(m, &body);
-                m.switch_envs(old_env).unwrap();
+                m.switch_envs(&mut old_env).unwrap();
 
                 final_v
             }

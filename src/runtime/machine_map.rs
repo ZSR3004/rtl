@@ -35,11 +35,28 @@ use std::collections::HashMap;
 /// ```
 #[derive(Clone, PartialEq, Debug)]
 pub struct MachineMap<T> {
-    parent: Box<MachineMap<T>>,
+    parent: Option<Box<MachineMap<T>>>,
     map: HashMap<Name, T>,
 }
 
 impl<T> MachineMap<T> {
+    /// Creates a new, empty machine map with no parent.
+    ///
+    /// ## Returns
+    ///
+    /// - A new, empty machine map.
+    ///
+    /// ## Examples
+    ///
+    /// ```
+    /// let m = MachineMap::<usize>::new();
+    /// ```
+    pub fn new() -> MachineMap<T> {
+        MachineMap {
+            parent: None,
+            map: HashMap::new(),
+        }
+    }
     /// Inserts a name-to-generic mapping into the local map.
     ///
     /// This associates the name `k` with generic value `v`. It does not
@@ -60,8 +77,8 @@ impl<T> MachineMap<T> {
     /// m.insert("foo".into(), 10);
     /// assert_eq!(m.get("foo".into()), Some(10));
     /// ```
-    pub fn insert(&mut self, k: Name, v: usize) -> () {
-        todo!();
+    pub fn insert(&mut self, k: Name, v: T) -> () {
+        self.map.insert(k, v);
     }
 
     /// Searches for the generic value associated with the name `k`.
@@ -86,8 +103,14 @@ impl<T> MachineMap<T> {
     /// m.insert("foo".into(), 10);
     /// assert_eq!(m.get("foo".into()), Some(10));
     /// ```
-    pub fn get(&self, k: Name) -> Option<T> {
-        todo!();
+    pub fn get(&self, k: &Name) -> Option<&T> {
+        match self.map.get(k) {
+            Some(v) => Some(v),
+            None => match self.parent.as_ref() {
+                Some(p) => p.get(k),
+                None => None,
+            },
+        }
     }
 
     /// Associates a parent map with the current map.
@@ -108,6 +131,28 @@ impl<T> MachineMap<T> {
     /// child_m.add_parent(m);
     /// ```
     pub fn add_parent(&mut self, parent: Box<MachineMap<T>>) -> () {
-        todo!();
+        match self.parent {
+            Some(_) => panic!("environment already has a parent"),
+            _ => self.parent = Some(parent),
+        }
+    }
+
+    /// Returns the parent map, if one exists.
+    ///     
+    /// ## Returns
+    ///
+    /// - `Some(parent)`: If a parent map exists.
+    /// - `None`: If no parent map exists.
+    ///
+    /// ## Examples
+    ///
+    /// ```
+    /// let mut m = MachineMap::new();
+    /// let mut child_m = MachineMap::new();
+    /// child_m.add_parent(Box::new(m));
+    /// assert_eq!(child_m.get_parent(), Some(&Box::new(m)));
+    /// ```
+    pub fn get_parent(&self) -> Option<&Box<MachineMap<T>>> {
+        self.parent.as_ref()
     }
 }
