@@ -33,5 +33,5 @@ pub enum Value {
 
     /// Closure(params, body, env): Represents a closure with a body of body
     /// and env.
-    Closure(Vec<Name>, Box<Exp>, MachineMap<Value>),
+    Closure(Vec<Name>, Box<Value>, MachineMap<Value>),
 }
