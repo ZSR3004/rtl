@@ -5,6 +5,9 @@ use crate::{
 /// Represents the machine state during runtime execution.
 use std::result;
 
+/// Type alias for runtime error result.
+type RuntimeResult<T> = Result<T, common::RTLRuntimeError>;
+
 /// Represents the machine state during runtime execution.
 ///
 /// The Machine wraps all information such as the environment, computer memory,
