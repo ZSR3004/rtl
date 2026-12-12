@@ -196,7 +196,12 @@ impl Machine {
     /// assert_eq!(machine.mem.data, vec![usize, Exp::Triv])
     /// ```
     pub fn insert_mem(&mut self, a: usize, v: Value) -> () {
+        if a < self.mem.len() {
         self.mem[a] = v;
+        } else {
+            if a != self.mem.len(){panic!("memory index out of bounds.")}
+            else {self.mem.push(v)}
+        }
     }
 
     /// Gets the declaration associated with the name `k`.
