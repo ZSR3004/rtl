@@ -35,7 +35,7 @@ use std::collections::HashMap;
 /// ```
 #[derive(Clone, PartialEq, Debug)]
 pub struct MachineMap<T> {
-    parent: Box<MachineMap<T>>,
+    parent: Option<Box<MachineMap<T>>>,
     map: HashMap<Name, T>,
 }
 
