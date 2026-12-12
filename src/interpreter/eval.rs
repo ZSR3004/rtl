@@ -136,17 +136,20 @@ pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
             ),
         ),
 
-        Exp::Call(f,args) => {
+        Exp::Call(f, args) => {
             let decl = m.get_decls(String::from(f)).map(|x| x.clone());
             match decl {
-                Some(FuncDecl(_,declared_args,body)) => {
-                    if args.len() != declared_args.len() {todo!();}
+                Some(FuncDecl(_, declared_args, body)) => {
+                    if args.len() != declared_args.len() {
+                        todo!();
+                    }
 
-                    let vs : Vec<Value>  = args.iter().map(|arg| evaluate(m,arg)).collect();
+                    let vs: Vec<Value> = args.iter().map(|arg| evaluate(m, arg)).collect();
 
                     m.push_env();
-                    for (v,(an,_)) in vs.iter().zip(declared_args.iter()) {
-                        m.insert_env(an.into(), v.clone()).unwrap();
+                    for (v, (an, _)) in vs.iter().zip(declared_args.iter()) {
+                        let a = m.insert_env(an.into(), v.clone()).unwrap();
+                        m.insert_mem(a, v.clone());
                     }
 
                     let final_v = evaluate(m, &body);
@@ -158,27 +161,32 @@ pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
             }
         }
 
-        Exp::Struct(s, fields) => {
+        Exp::Struct(s, fs) => {
             let decl = m.get_decls(String::from(s)).map(|x| x.clone());
             match decl {
-                Some(StructDecl(_, declared_fs)) => Value::Struct(
-                    s.clone(),
-                    declared_fs
-                        .iter()
-                        .zip(fields.iter())
-                        .map(|((n1, ty), (n2, ei))| {
-                            let value = evaluate(m, ei);
-                            if n1 == n2 {
-                                (n1.clone(), Box::new(value))
-                            } else {
-                                todo!()
-                            }
-                        })
-                        .collect(),
-                ),
+                Some(StructDecl(_, declared_fs)) => {
+                    if declared_fs.len() != fs.len() {
+                        todo!()
+                    }
+                    Value::Struct(
+                        s.clone(),
+                        declared_fs
+                            .iter()
+                            .zip(fs.iter())
+                            .map(|((n1, ty), (n2, ei))| {
+                                let value = evaluate(m, ei);
+                                if n1 == n2 {
+                                    (n1.clone(), Box::new(value))
+                                } else {
+                                    todo!()
+                                }
+                            })
+                            .collect(),
+                    )
+                }
                 _ => todo!(),
             }
-        },
+        }
 
         Exp::ProjectField(e, n) => match evaluate(m, e) {
             Value::Struct(s, fs) => {
@@ -197,25 +205,23 @@ pub fn evaluate(m: &mut Machine, e: &Exp) -> Value {
         },
 
         Exp::Closure(params, body) => {
-            Value::Closure(params.clone(), body.clone(), m.clone_env().unwrap())
+            Value::Closure(params.clone(), body.clone(), m.clone())
         }
 
         Exp::Apply(args, f) => match evaluate(m, f) {
-            Value::Closure(params, body, mut env) => {
+            Value::Closure(params, body, mut closed_m) => {
                 if args.len() != params.len() {
                     panic!();
                 }
 
                 let vs: Vec<Value> = args.iter().map(|arg| evaluate(m, arg)).collect();
 
-                let mut old_env = m.switch_envs(&mut env).unwrap();
-
                 for (v, n) in vs.iter().zip(params.iter()) {
-                    m.insert_env(n.into(), v.clone()).unwrap();
+                    let a = closed_m.insert_env(n.into(), v.clone()).unwrap();
+                    closed_m.insert_mem(a, v.clone());
                 }
 
-                let final_v = evaluate(m, &body);
-                m.switch_envs(&mut old_env).unwrap();
+                let final_v = evaluate(&mut closed_m, &body);
 
                 final_v
             }
