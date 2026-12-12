@@ -1,6 +1,6 @@
 use crate::{
     runtime::{machine_map::MachineMap, memory::Memory, value::Value},
-    syntax::{decl::Decl, typ::Typ},
+    syntax::{decl::Decl, exp::Exp, typ::Typ},
 };
 /// Represents the machine state during runtime execution.
 use std::result;
