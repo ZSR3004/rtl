@@ -52,4 +52,4 @@ Finally, we introduce a type system to validate programs before runtime.
 \end{align*}
 ```
 
-You can find the [Operation Semantics here] and the [Typing Rules here].
+You can find the [Operation Semantics here](OperationalSemantics.md) and the [Typing Rules here](TypingRules.md).
